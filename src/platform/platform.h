@@ -163,6 +163,21 @@ void flushInput();
 // Audio Functions
 // ============================================================================
 
+// Initialize the audio subsystem
+bool initializeAudio();
+
+// Shutdown the audio subsystem
+void shutdownAudio();
+
+// Play a named sound effect
+void playSound(const std::string& soundName);
+
+// Play a sound with specified volume (0.0 to 1.0)
+void playSoundWithVolume(const std::string& soundName, float volume);
+
+// Stop all currently playing sounds
+void stopAllSounds();
+
 // Play the terminal bell/beep sound
 void playBeep();
 

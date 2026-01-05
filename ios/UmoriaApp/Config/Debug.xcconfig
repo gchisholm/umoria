@@ -1,0 +1,26 @@
+// Copyright (c) 1981-86 Robert A. Koeneke
+// Copyright (c) 1987-94 James E. Wilson
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Debug.xcconfig - Debug build settings for Umoria iOS
+
+#include "Base.xcconfig"
+
+// Debug build settings
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+GCC_OPTIMIZATION_LEVEL = 0
+ENABLE_NS_ASSERTIONS = YES
+
+// Additional debug preprocessor definitions
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) DEBUG=1
+
+// Swift debug flags
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+
+// Code signing for development
+CODE_SIGN_IDENTITY = Apple Development
+
+// Enable additional runtime checks
+CLANG_UNDEFINED_BEHAVIOR_SANITIZER = YES

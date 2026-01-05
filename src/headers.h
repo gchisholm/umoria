@@ -8,6 +8,16 @@
 // clang-format off
 #pragma once
 
+// Platform detection
+#if defined(__APPLE__)
+    #include <TargetConditionals.h>
+    #if TARGET_OS_IPHONE || TARGET_IPHONE_SIMULATOR
+        #define PLATFORM_IOS 1
+    #else
+        #define PLATFORM_MACOS 1
+    #endif
+#endif
+
 #ifdef _WIN32
     #define _CRT_SECURE_NO_WARNINGS
     #define _CRT_NONSTDC_NO_DEPRECATE
@@ -17,6 +27,12 @@
 
     #include <io.h>
     #include <sys/types.h>
+
+#elif defined(PLATFORM_IOS)
+    // iOS-specific headers
+    #include <unistd.h>
+    #include <sys/param.h>
+    // Note: pwd.h not available on iOS, user info comes from platform layer
 
 #elif __APPLE__ ||  __linux__ || __NetBSD__ || __MORPHOS__
 

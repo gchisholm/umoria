@@ -1,0 +1,30 @@
+// Copyright (c) 1981-86 Robert A. Koeneke
+// Copyright (c) 1987-94 James E. Wilson
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Release.xcconfig - Release build settings for Umoria iOS
+
+#include "Base.xcconfig"
+
+// Release build settings
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_OPTIMIZATION_LEVEL = -O
+GCC_OPTIMIZATION_LEVEL = s
+ENABLE_NS_ASSERTIONS = NO
+
+// Strip symbols
+STRIP_INSTALLED_PRODUCT = YES
+COPY_PHASE_STRIP = YES
+
+// Dead code stripping
+DEAD_CODE_STRIPPING = YES
+
+// Code signing for distribution
+CODE_SIGN_IDENTITY = Apple Distribution
+
+// Disable test hooks
+ENABLE_TESTABILITY = NO
+
+// Validate product
+VALIDATE_PRODUCT = YES

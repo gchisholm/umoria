@@ -5,11 +5,29 @@
 
 // clang-format off
 #include "headers.h"
+#include "platform/platform.h"
 
 namespace config {
     // Data files used by Umoria
-    // NOTE: use relative paths to the executable binary.
+    // On desktop: use relative paths to the executable binary.
+    // On iOS: paths are resolved via Platform API to bundle/documents directories.
     namespace files {
+#ifdef PLATFORM_IOS
+        // iOS: Data files are in app bundle, save files in Documents
+        const std::string splash_screen = "splash.txt";
+        const std::string welcome_screen = "welcome.txt";
+        const std::string license = "LICENSE";
+        const std::string versions_history = "versions.txt";
+        const std::string help = "help.txt";
+        const std::string help_wizard = "help_wizard.txt";
+        const std::string help_roguelike = "rl_help.txt";
+        const std::string help_roguelike_wizard = "rl_help_wizard.txt";
+        const std::string death_tomb = "death_tomb.txt";
+        const std::string death_royal = "death_royal.txt";
+        const std::string scores = "scores.dat";
+        std::string save_game = "game.sav";
+#else
+        // Desktop: relative paths from executable
         const std::string splash_screen = "data/splash.txt";
         const std::string welcome_screen = "data/welcome.txt";
         const std::string license = "LICENSE";
@@ -22,6 +40,7 @@ namespace config {
         const std::string death_royal = "data/death_royal.txt";
         const std::string scores = "scores.dat";
         std::string save_game = "game.sav";
+#endif
     } // namespace files
 
     // Game options as set on startup and with `=` set options command -CJS-

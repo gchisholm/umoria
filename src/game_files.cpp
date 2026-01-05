@@ -6,9 +6,23 @@
 // Misc code to access files used by Moria
 
 #include "headers.h"
+#include "platform/platform.h"
 
 // This must be included after fcntl.h, which has a prototype for `open' on some
 // systems.  Otherwise, the `open' prototype conflicts with the `topen' declaration.
+
+// Helper function to get the correct file path based on platform
+static std::string resolveFilePath(const std::string &filename, bool isDataFile = true) {
+#ifdef PLATFORM_IOS
+    if (isDataFile) {
+        return Platform::getDataFilePath(filename);
+    } else {
+        return Platform::getSaveFilePath(filename);
+    }
+#else
+    return filename;
+#endif
+}
 
 //  initializeScoreFile
 //  Open the score file while we still have the setuid privileges.  Later
@@ -16,7 +30,15 @@
 //  so we don't have multiple people trying to write to it at the same time.
 //  Craig Norborg (doc)    Mon Aug 10 16:41:59 EST 1987
 bool initializeScoreFile() {
-    highscore_fp = fopen(config::files::scores.c_str(), (char *) "rb+");
+    std::string scoresPath = resolveFilePath(config::files::scores, false);
+    highscore_fp = fopen(scoresPath.c_str(), (char *) "rb+");
+
+    // On iOS, if file doesn't exist, try to create it
+#ifdef PLATFORM_IOS
+    if (highscore_fp == nullptr) {
+        highscore_fp = fopen(scoresPath.c_str(), (char *) "wb+");
+    }
+#endif
 
     return highscore_fp != nullptr;
 }
@@ -25,7 +47,8 @@ bool initializeScoreFile() {
 void displaySplashScreen() {
     vtype_t in_line = {'\0'};
 
-    FILE *screen_file = fopen(config::files::splash_screen.c_str(), "r");
+    std::string splashPath = resolveFilePath(config::files::splash_screen);
+    FILE *screen_file = fopen(splashPath.c_str(), "r");
     if (screen_file != nullptr) {
         clearScreen();
         for (int i = 0; fgets(in_line, 80, screen_file) != CNIL; i++) {
@@ -40,7 +63,8 @@ void displaySplashScreen() {
 // Open and display a text help file
 // File perusal, primitive, but portable -CJS-
 void displayTextHelpFile(const std::string &filename) {
-    FILE *file = fopen(filename.c_str(), "r");
+    std::string resolvedPath = resolveFilePath(filename);
+    FILE *file = fopen(resolvedPath.c_str(), "r");
     if (file == nullptr) {
         putStringClearToEOL("Can not find help file '" + filename + "'.", Coord_t{0, 0});
         return;
@@ -73,7 +97,8 @@ void displayTextHelpFile(const std::string &filename) {
 
 // Open and display a "death" text file
 void displayDeathFile(const std::string &filename) {
-    FILE *file = fopen(filename.c_str(), "r");
+    std::string resolvedPath = resolveFilePath(filename);
+    FILE *file = fopen(resolvedPath.c_str(), "r");
     if (file == nullptr) {
         putStringClearToEOL("Can not find help file '" + filename + "'.", Coord_t{0, 0});
         return;

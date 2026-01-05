@@ -291,6 +291,31 @@ void flushInput() {
 // Audio Functions
 // ============================================================================
 
+bool initializeAudio() {
+    // Desktop: no audio initialization needed
+    return true;
+}
+
+void shutdownAudio() {
+    // Desktop: no audio cleanup needed
+}
+
+void playSound(const std::string& soundName) {
+    // Desktop: optional sound support - currently silent
+    // Could be extended to use SDL_mixer or similar
+    (void)soundName;
+}
+
+void playSoundWithVolume(const std::string& soundName, float volume) {
+    // Desktop: optional sound support - currently silent
+    (void)soundName;
+    (void)volume;
+}
+
+void stopAllSounds() {
+    // Desktop: no-op
+}
+
 void playBeep() {
     refresh();
     write(1, "\007", 1);  // ASCII bell

@@ -64,6 +64,23 @@ ios/
 
 ### Building from Command Line
 
+#### Using CMake (Recommended)
+
+```bash
+# Generate Xcode project from CMake
+cd ios
+mkdir build-ios && cd build-ios
+cmake -G Xcode -DCMAKE_SYSTEM_NAME=iOS ..
+
+# Build for simulator
+xcodebuild -scheme UmoriaApp -sdk iphonesimulator build
+
+# Build for device
+xcodebuild -scheme UmoriaApp -sdk iphoneos build
+```
+
+#### Using existing Xcode project
+
 ```bash
 # Build for simulator
 xcodebuild -project UmoriaApp.xcodeproj -scheme UmoriaApp -sdk iphonesimulator
@@ -71,6 +88,14 @@ xcodebuild -project UmoriaApp.xcodeproj -scheme UmoriaApp -sdk iphonesimulator
 # Build for device
 xcodebuild -project UmoriaApp.xcodeproj -scheme UmoriaApp -sdk iphoneos
 ```
+
+### Build Configuration Files
+
+The `UmoriaApp/Config/` directory contains xcconfig files for build settings:
+
+- `Base.xcconfig` - Common settings (C++14, iOS 14+, preprocessor defines)
+- `Debug.xcconfig` - Debug build settings
+- `Release.xcconfig` - Release/distribution settings
 
 ## Architecture
 

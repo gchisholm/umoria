@@ -7,8 +7,18 @@
 
 #include "headers.h"
 #include "version.h"
+#include "platform/platform.h"
 
 #include <sstream>
+
+// Helper to resolve save file path for iOS
+static std::string resolveSaveFilePath(const std::string &filename) {
+#ifdef PLATFORM_IOS
+    return Platform::getSaveFilePath(filename);
+#else
+    return filename;
+#endif
+}
 
 // For debugging the save file code on systems with broken compilers.
 #define DEBUG(x)
@@ -397,16 +407,24 @@ static bool saveChar(const std::string &filename) {
 
     fileptr = nullptr; // Do not assume it has been init'ed
 
-    int fd = open(filename.c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
+    // Resolve path for iOS (Documents directory) or use as-is for desktop
+    std::string resolvedPath = resolveSaveFilePath(filename);
 
-    if (fd < 0 && access(filename.c_str(), 0) >= 0 && ((from_save_file != 0) || (game.wizard_mode && getInputConfirmation("Can't make new save file. Overwrite old?")))) {
-        (void) chmod(filename.c_str(), 0600);
-        fd = open(filename.c_str(), O_RDWR | O_TRUNC, 0600);
+#ifdef PLATFORM_IOS
+    // iOS: simpler file handling without chmod
+    int fd = open(resolvedPath.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0600);
+#else
+    int fd = open(resolvedPath.c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
+
+    if (fd < 0 && access(resolvedPath.c_str(), 0) >= 0 && ((from_save_file != 0) || (game.wizard_mode && getInputConfirmation("Can't make new save file. Overwrite old?")))) {
+        (void) chmod(resolvedPath.c_str(), 0600);
+        fd = open(resolvedPath.c_str(), O_RDWR | O_TRUNC, 0600);
     }
+#endif
 
     if (fd >= 0) {
         (void) close(fd);
-        fileptr = fopen(config::files::save_game.c_str(), "wb");
+        fileptr = fopen(resolvedPath.c_str(), "wb");
     }
 
     DEBUG(logfile = fopen("IO_LOG", "a"))
@@ -436,7 +454,7 @@ static bool saveChar(const std::string &filename) {
 
     if (!ok) {
         if (fd >= 0) {
-            (void) unlink(filename.c_str());
+            (void) unlink(resolvedPath.c_str());
         }
 
         std::string output;
@@ -469,9 +487,12 @@ bool loadGame(bool &generate) {
     int fd = -1;
     int total_count = 0;
 
+    // Resolve save file path for iOS
+    std::string resolvedSavePath = resolveSaveFilePath(config::files::save_game);
+
     // Not required for Mac, because the file name is obtained through a dialog.
     // There is no way for a nonexistent file to be specified. -BS-
-    if (access(config::files::save_game.c_str(), 0) != 0) {
+    if (access(resolvedSavePath.c_str(), 0) != 0) {
         printMessage("Save file does not exist.");
         return false; // Don't bother with messages here. File absent.
     }
@@ -484,19 +505,25 @@ bool loadGame(bool &generate) {
     // FIXME: check this if/else logic! -- MRC
     if (dg.game_turn >= 0) {
         printMessage("IMPOSSIBLE! Attempt to restore while still alive!");
-    } else if ((fd = open(config::files::save_game.c_str(), O_RDONLY, 0)) < 0 &&
-               (chmod(config::files::save_game.c_str(), 0400) < 0 || (fd = open(config::files::save_game.c_str(), O_RDONLY, 0)) < 0)) {
+#ifdef PLATFORM_IOS
+    } else if ((fd = open(resolvedSavePath.c_str(), O_RDONLY, 0)) < 0) {
+        // iOS: simpler file handling without chmod
+        printMessage("Can't open file for reading.");
+#else
+    } else if ((fd = open(resolvedSavePath.c_str(), O_RDONLY, 0)) < 0 &&
+               (chmod(resolvedSavePath.c_str(), 0400) < 0 || (fd = open(resolvedSavePath.c_str(), O_RDONLY, 0)) < 0)) {
         // Allow restoring a file belonging to someone else, if we can delete it.
         // Hence first try to read without doing a chmod.
 
         printMessage("Can't open file for reading.");
+#endif
     } else {
         dg.game_turn = -1;
         bool ok = true;
 
         (void) close(fd);
         fd = -1; // Make sure it isn't closed again
-        fileptr = fopen(config::files::save_game.c_str(), "rb");
+        fileptr = fopen(resolvedSavePath.c_str(), "rb");
 
         if (fileptr == nullptr) {
             goto error;
