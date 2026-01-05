@@ -77,6 +77,11 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O2 ${cxx_warnings}")
 set(source_dir src)
 set(
         source_files
+        # Platform abstraction layer
+        ${source_dir}/platform/platform.h
+        ${source_dir}/platform/platform_types.h
+        ${source_dir}/platform/platform_ncurses.cpp
+        # Header files
         ${source_dir}/character.h
         ${source_dir}/config.h
         ${source_dir}/curses.h
@@ -266,5 +271,8 @@ else ()
     find_package(Curses REQUIRED)
 endif ()
 
+# Include directories
+include_directories(${source_dir})
 include_directories(${CURSES_INCLUDE_DIR})
+
 target_link_libraries(umoria ${CURSES_LIBRARIES})
